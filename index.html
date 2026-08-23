@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>goldanalysis | by 404_ERROR (but caffeine found)</title>
+  <meta name="description" content="goldanalysis by 404_ERROR (but caffeine found) - AI-powered gold and jewellery purchasing assistant. Demystify making charges, wastage, purity, and hallmarking with transparent math, smart comparisons, and fair negotiation scripts.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Supabase Credentials & Config -->
+  <script>
+    window.SONAWISE_CONFIG = {
+      SUPABASE_URL: "https://lxnplsxvlmsxcevysyqc.supabase.co",
+      SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4bnBsc3h2bG1zeGNldnlzeXFjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0OTY2MjAsImV4cCI6MjEwMzA3MjYyMH0.-rgWixZqfbWhfWZR9rYLqJSeFPoy8M4hsjgadQ2ahVs"
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <!-- Supabase JS Client CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ════════════════════════════════════════════════
+       TOP LIVE GOLD MARKET TICKER BAR
+       ════════════════════════════════════════════════ -->
+  <div class="gold-ticker-ribbon">
+    <div class="ticker-content">
+      <div class="ticker-item">
+        <span class="live-dot"></span>
+        <span class="ticker-label">GOLD SPOT 24K:</span>
+        <span id="spot-24k-val" class="ticker-val">$72.50 /g</span>
+        <span class="ticker-change pos">+0.45%</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-label">22K (BIS 916):</span>
+        <span id="spot-22k-val" class="ticker-val">$66.41 /g</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-label">18K GOLD:</span>
+        <span id="spot-18k-val" class="ticker-val">$54.38 /g</span>
+      </div>
+      <div class="ticker-item">
+        <span class="ticker-label">SILVER 999:</span>
+        <span class="ticker-val">$0.88 /g</span>
+        <span class="ticker-change pos">+0.12%</span>
+      </div>
+      <div class="ticker-item meta-info">
+        <i data-lucide="clock" class="icon-sm"></i>
+        <span>Updated Real-Time</span>
+      </div>
+    </div>
+    <div class="currency-selector">
+      <label for="curr-select"><i data-lucide="globe" class="icon-xs"></i> Currency:</label>
+      <select id="curr-select">
+        <option value="USD" selected>USD ($)</option>
+        <option value="INR">INR (₹)</option>
+        <option value="AED">AED (DH)</option>
+        <option value="GBP">GBP (£)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       APP HEADER / NAVIGATION
+       ════════════════════════════════════════════════ -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand-logo" onclick="switchTab('deconstructor')">
+        <div class="logo-emblem">
+          <i data-lucide="gem"></i>
+        </div>
+        <div class="logo-text">
+          <span class="brand-name">gold<span class="brand-accent">analysis</span></span>
+          <span class="brand-tagline">by 404_ERROR (but caffeine found)</span>
+        </div>
+      </div>
+
+      <nav class="main-nav">
+        <button class="nav-btn active" onclick="switchTab('deconstructor')" data-tab="deconstructor">
+          <i data-lucide="calculator"></i> Invoice Deconstructor
+        </button>
+        <button class="nav-btn" onclick="switchTab('compare')" data-tab="compare">
+          <i data-lucide="columns"></i> Smart Compare
+        </button>
+        <button class="nav-btn" onclick="switchTab('jargon')" data-tab="jargon">
+          <i data-lucide="book-open"></i> Jargon Buster
+        </button>
+        <button class="nav-btn" onclick="switchTab('recommender')" data-tab="recommender">
+          <i data-lucide="sparkles"></i> Recommender
+        </button>
+        <button class="nav-btn" onclick="switchTab('negotiator')" data-tab="negotiator">
+          <i data-lucide="shield-alert"></i> Negotiator Script
+        </button>
+        <button class="nav-btn" onclick="switchTab('resale')" data-tab="resale">
+          <i data-lucide="trending-up"></i> Resale Simulator
+        </button>
+      </nav>
+
+      <div class="header-auth">
+        <div id="logged-out-view" class="auth-btn-group">
+          <button class="btn btn-ghost" onclick="openAuthModal('login')">Log In</button>
+          <button class="btn btn-gold" onclick="openAuthModal('register')">Get Started</button>
+        </div>
+        <div id="logged-in-view" class="user-menu hidden">
+          <button class="btn btn-outline" onclick="switchTab('portfolio')">
+            <i data-lucide="bookmark"></i> Saved Quotes (<span id="saved-count">0</span>)
+          </button>
+          <div class="user-badge" id="user-display-name">Alex Parker</div>
+          <button class="btn btn-ghost btn-icon" title="Log Out" onclick="handleLogout()">
+            <i data-lucide="log-out"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════════════════
+       MAIN CONTAINER & HERO BANNER
+       ════════════════════════════════════════════════ -->
+  <main class="main-layout">
+    
+    <!-- Hero Banner -->
+    <section class="hero-section">
+      <div class="hero-content">
+        <div class="hero-pill">
+          <i data-lucide="shield-check" class="icon-sm"></i> 404_ERROR (but caffeine found) • Unbiased Gold Intelligence
+        </div>
+        <h1 class="hero-title">
+          Smart Gold & Jewellery Decisions,<br>
+          <span class="gold-gradient-text">Powered by goldanalysis.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Buying gold shouldn't be confusing. Decode store quotes, calculate true gold melt value, spot hidden wastage fees, compare options side-by-side, and negotiate with total clarity.
+        </p>
+      </div>
+      <div class="hero-metrics">
+        <div class="metric-card">
+          <div class="metric-val">$0</div>
+          <div class="metric-lbl">Hidden Fees Allowed</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">100%</div>
+          <div class="metric-lbl">Purity & Invoice Math</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">0-100</div>
+          <div class="metric-lbl">Instant Fairness Score</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+         TAB 1: INVOICE DECONSTRUCTOR & FAIRNESS CALCULATOR
+         ════════════════════════════════════════════════ -->
+    <section id="tab-deconstructor" class="tab-pane active">
+      <div class="grid-2col">
+        <!-- Input Form Card -->
+        <div class="card glass-card">
+          <div class="card-header">
+            <h3><i data-lucide="file-text" class="text-gold"></i> Quote Deconstructor Input</h3>
+            <p>Enter the store estimate details or quote sheet numbers below:</p>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="item-title">Item Name / Description</label>
+              <input type="text" id="item-title" placeholder="e.g. 22K Traditional Bridal Necklace" value="22K Traditional Bridal Necklace">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="gold-weight">Weight (Grams)</label>
+                <input type="number" id="gold-weight" step="0.1" value="15.0" min="0.1">
+              </div>
+              <div class="form-group">
+                <label for="gold-karat">Gold Purity / Karat</label>
+                <select id="gold-karat">
+                  <option value="24">24K (99.9% Pure Gold Coin/Bar)</option>
+                  <option value="22" selected>22K (91.6% Pure - BIS 916)</option>
+                  <option value="18">18K (75.0% Pure - Diamond Jewellery)</option>
+                  <option value="14">14K (58.5% Pure - Everyday Wear)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="spot-override">Live 24K Spot Rate (<span class="curr-symbol">$</span>/g)</label>
+                <input type="number" id="spot-override" step="0.1" value="72.50">
+              </div>
+              <div class="form-group">
+                <label for="quoted-price">Total Quoted Price (<span class="curr-symbol">$</span>)</label>
+                <input type="number" id="quoted-price" step="1" value="1280">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="making-pct">Making Charges (% of Gold Rate)</label>
+                <input type="number" id="making-pct" step="0.5" value="14.0">
+              </div>
+              <div class="form-group">
+                <label for="wastage-pct">Wastage / VA (% Melting Loss)</label>
+                <input type="number" id="wastage-pct" step="0.5" value="6.0">
+              </div>
+              <div class="form-group">
+                <label for="gst-pct">GST / Sales Tax (%)</label>
+                <input type="number" id="gst-pct" step="0.5" value="3.0">
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-gold btn-full" onclick="calculateDeconstructedQuote()">
+                <i data-lucide="sparkles"></i> Analyze Invoice & Generate Fairness Score
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Breakdown Card -->
+        <div class="card glass-card result-card">
+          <div class="card-header">
+            <h3><i data-lucide="pie-chart" class="text-gold"></i> True-Cost Breakdown & Score</h3>
+            <div id="fairness-badge-container">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <div id="deconstructor-results">
+            <!-- Dynamically populated by JS -->
+          </div>
+
+          <div class="card-footer-actions">
+            <button class="btn btn-outline btn-sm" onclick="saveCurrentQuoteToAccount()">
+              <i data-lucide="bookmark"></i> Save to My Account
+            </button>
+            <button class="btn btn-ghost btn-sm" onclick="openChatWithContext('invoice')">
+              <i data-lucide="message-square"></i> Ask Copilot About This Quote
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+         TAB 2: SMART OPTION COMPARATOR
+         ════════════════════════════════════════════════ -->
+    <section id="tab-compare" class="tab-pane">
+      <div class="card glass-card">
+        <div class="card-header">
+          <h3><i data-lucide="columns" class="text-gold"></i> Side-by-Side Option Comparator</h3>
+          <p>Compare real value, resale liquidity, and wearability across different gold & diamond jewellery formats.</p>
+        </div>
+
+        <div class="table-responsive">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Feature / Metric</th>
+                <th class="highlight-col">👑 22K Solid Gold Chain (12g)</th>
+                <th>💎 18K Diamond Pendant (8g)</th>
+                <th>🪙 24K Gold Bullion Coin (10g)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Quoted Cost</strong></td>
+                <td><span class="curr-symbol">$</span>980.00</td>
+                <td><span class="curr-symbol">$</span>1,450.00</td>
+                <td><span class="curr-symbol">$</span>735.00</td>
+              </tr>
+              <tr>
+                <td><strong>Pure Gold Melt Value</strong></td>
+                <td><span class="curr-symbol">$</span>796.92 (81.3%)</td>
+                <td><span class="curr-symbol">$</span>435.00 (30.0%)</td>
+                <td><span class="curr-symbol">$</span>725.00 (98.6%)</td>
+              </tr>
+              <tr>
+                <td><strong>Unrecoverable Overhead (Making+Gem)</strong></td>
+                <td><span class="curr-symbol">$</span>183.08 (18.7%)</td>
+                <td><span class="curr-symbol">$</span>1,015.00 (70.0%)</td>
+                <td><span class="curr-symbol">$</span>10.00 (1.4%)</td>
+              </tr>
+              <tr>
+                <td><strong>Durability for Daily Wear</strong></td>
+                <td><span class="rating-badge rating-good">High (Sturdy)</span></td>
+                <td><span class="rating-badge rating-moderate">Medium (Needs Care)</span></td>
+                <td><span class="rating-badge rating-low">Low (Soft Metal)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Instant Resale Liquidity</strong></td>
+                <td><span class="rating-badge rating-good">90% - 95%</span></td>
+                <td><span class="rating-badge rating-low">50% - 65%</span></td>
+                <td><span class="rating-badge rating-good">98% - 99.5%</span></td>
+              </tr>
+              <tr>
+                <td><strong>Primary Best Use</strong></td>
+                <td>Traditional Wear & Wealth Holding</td>
+                <td>Occasion Wear & Style Statement</td>
+                <td>Pure Wealth Protection & Savings</td>
+              </tr>
+              <tr>
+                <td><strong>SonaWise AI Recommendation</strong></td>
+                <td><span class="tag tag-gold">Best Family Asset</span></td>
+                <td><span class="tag tag-blue">Best Fashion Impact</span></td>
+                <td><span class="tag tag-green">Best Financial ROI</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+         TAB 3: INTERACTIVE JARGON BUSTER
+         ════════════════════════════════════════════════ -->
+    <section id="tab-jargon" class="tab-pane">
+      <div class="card glass-card">
+        <div class="card-header">
+          <h3><i data-lucide="book-open" class="text-gold"></i> Gold & Jewellery Jargon Demystifier</h3>
+          <p>No complex retail terminology. Here is every industry term explained in plain, human language with real-world analogies.</p>
+        </div>
+
+        <div class="jargon-controls">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input type="text" id="jargon-search" placeholder="Search terms (e.g. BIS 916, Wastage, KDM, HUID, Carat)..." onkeyup="filterJargon()">
+          </div>
+          <div class="filter-chips">
+            <button class="chip active" onclick="filterJargonCategory('all', event)">All Terms</button>
+            <button class="chip" onclick="filterJargonCategory('purity', event)">Purity & Stamps</button>
+            <button class="chip" onclick="filterJargonCategory('fees', event)">Making & Wastage</button>
+            <button class="chip" onclick="filterJargonCategory('diamonds', event)">Diamonds & Gems</button>
+          </div>
+        </div>
+
+        <div class="jargon-grid" id="jargon-cards-container">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+         TAB 4: PERSONALIZED BUDGET & DESIGN RECOMMENDER
+         ════════════════════════════════════════════════ -->
+    <section id="tab-recommender" class="tab-pane">
+      <div class="grid-2col">
+        <div class="card glass-card">
+          <div class="card-header">
+            <h3><i data-lucide="sparkles" class="text-gold"></i> Personalized Buyer Questionnaire</h3>
+            <p>Answer 4 quick questions to get unbiased, tailored jewellery suggestions for your exact lifestyle and budget.</p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>1. Target Budget Range (<span class="curr-symbol">$</span>)</label>
+              <input type="range" id="rec-budget" min="200" max="10000" step="100" value="1500" oninput="updateBudgetVal(this.value)">
+              <div class="range-val-display"><span class="curr-symbol">$</span><span id="rec-budget-display">1,500</span></div>
+            </div>
+
+            <div class="form-group">
+              <label for="rec-purpose">2. Primary Goal of Purchase</label>
+              <select id="rec-purpose">
+                <option value="daily">Everyday Durable Wear (Work/Casual)</option>
+                <option value="wedding" selected>Wedding / Grand Festive Occasion</option>
+                <option value="investment">Pure Long-Term Financial Investment</option>
+                <option value="gift">Special Milestone Gift</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="rec-frequency">3. Wear Frequency & Care Level</label>
+              <select id="rec-frequency">
+                <option value="heavy">Heavy Daily Wear (Showers, Workouts, Kitchen)</option>
+                <option value="gentle">Occasional / Careful Wear</option>
+                <option value="safe">Stored in Safe (Vault Investment)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="rec-metal">4. Preferred Metal & Sensitivity</label>
+              <select id="rec-metal">
+                <option value="22k">Traditional 22K Solid Gold (Rich Yellow)</option>
+                <option value="18k">18K Solid Gold / Diamond Studded</option>
+                <option value="14k">14K Rose / White Gold (Hypoallergenic & Hard)</option>
+              </select>
+            </div>
+
+            <button class="btn btn-gold btn-full" onclick="generateRecommendation()">
+              <i data-lucide="compass"></i> Generate Personal AI Recommendation
+            </button>
+          </div>
+        </div>
+
+        <div class="card glass-card" id="recommender-output-card">
+          <div class="card-header">
+            <h3><i data-lucide="award" class="text-gold"></i> AI Tailored Recommendation</h3>
+          </div>
+          <div id="recommender-results">
+            <div class="empty-state">
+              <i data-lucide="sliders" class="icon-lg text-gold"></i>
+              <p>Adjust your preferences on the left and click <strong>Generate Personal AI Recommendation</strong> to view tailored advice.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+         TAB 5: FAIR-VALUE NEGOTIATION ASSISTANT
+         ════════════════════════════════════════════════ -->
+    <section id="tab-negotiator" class="tab-pane">
+      <div class="card glass-card">
+        <div class="card-header">
+          <h3><i data-lucide="shield-alert" class="text-gold"></i> Store Negotiation Script Generator</h3>
+          <p>Jewelers often add high initial making charges expecting buyers to negotiate. Select the store's pushback line below to get a firm, polite, financial script.</p>
+        </div>
+
+        <div class="grid-2col">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="neg-scenario">Select Jeweler Pushback Scenario:</label>
+              <select id="neg-scenario" onchange="updateNegotiationScript()">
+                <option value="high-making" selected>"Our making charge is 18% because this is handcrafted."</option>
+                <option value="wastage-refusal">"Wastage (5%) is mandatory and cannot be waived."</option>
+                <option value="brand-premium">"We are a luxury brand so our prices are fixed."</option>
+                <option value="old-gold-deduction">"We deduct 10% melting loss on your exchange gold."</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="neg-current-quote">Current Quoted Making Charge / Fee (%):</label>
+              <input type="number" id="neg-current-quote" value="18" min="1" max="50" onchange="updateNegotiationScript()">
+            </div>
+          </div>
+
+          <div class="script-output-box">
+            <h4><i data-lucide="message-square" class="text-gold"></i> Your Expert Negotiation Script:</h4>
+            <blockquote id="script-text">
+              <!-- Dynamically populated -->
+            </blockquote>
+            <div class="script-actions">
+              <button class="btn btn-outline btn-sm" onclick="copyScriptToClipboard()">
+                <i data-lucide="copy"></i> Copy Script
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="openChatWithContext('script')">
+                <i data-lucide="bot"></i> Practice with AI Copilot
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+         TAB 6: LIFETIME RESALE & WEALTH SIMULATOR
+         ════════════════════════════════════════════════ -->
+    <section id="tab-resale" class="tab-pane">
+      <div class="card glass-card">
+        <div class="card-header">
+          <h3><i data-lucide="trending-up" class="text-gold"></i> Lifetime Resale & Wealth Projection Simulator</h3>
+          <p>Simulate projected return on asset value over 1, 5, 10, and 20 years comparing <strong>Ornamental Jewellery</strong> vs <strong>Pure Gold Bullion Coin</strong>.</p>
+        </div>
+
+        <div class="grid-2col">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Purchase Amount (<span class="curr-symbol">$</span>)</label>
+              <input type="number" id="sim-amount" value="2000" min="100" step="100" oninput="runWealthSimulation()">
+            </div>
+            <div class="form-group">
+              <label>Ornament Making + Wastage Fee (%)</label>
+              <input type="number" id="sim-markup" value="20" min="0" max="50" oninput="runWealthSimulation()">
+            </div>
+            <div class="form-group">
+              <label>Projected Annual Gold Growth Rate (%)</label>
+              <input type="range" id="sim-growth" min="2" max="15" step="0.5" value="8" oninput="runWealthSimulation()">
+              <div class="range-val-display"><span id="sim-growth-display">8.0</span>% / year</div>
+            </div>
+          </div>
+
+          <div id="simulation-chart-container">
+            <!-- Dynamically populated bar charts & table -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════
+         TAB 7: MY SAVED QUOTES PORTFOLIO (Logged-In View)
+         ════════════════════════════════════════════════ -->
+    <section id="tab-portfolio" class="tab-pane">
+      <div class="card glass-card">
+        <div class="card-header">
+          <h3><i data-lucide="bookmark" class="text-gold"></i> Saved Invoice Reports Portfolio</h3>
+          <p>Access your saved breakdown calculations across different jewellery stores for easy comparison.</p>
+        </div>
+
+        <div id="portfolio-list-container">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ════════════════════════════════════════════════
+       FLOATING AI CHATBOT COPILOT DRAWER
+       ════════════════════════════════════════════════ -->
+  <div id="chat-fab" onclick="toggleChatDrawer()">
+    <i data-lucide="message-square" class="fab-icon"></i>
+    <span>Ask goldanalysis AI</span>
+  </div>
+
+  <div id="chat-drawer" class="chat-drawer hidden">
+    <div class="chat-header">
+      <div class="chat-title">
+        <i data-lucide="bot" class="text-gold"></i>
+        <div>
+          <h4>goldanalysis Copilot</h4>
+          <span class="chat-status"><span class="status-dot"></span> by 404_ERROR (but caffeine found)</span>
+        </div>
+      </div>
+      <button class="btn-close" onclick="toggleChatDrawer()">&times;</button>
+    </div>
+
+    <div class="chat-body" id="chat-messages">
+      <div class="chat-msg bot-msg">
+        <div class="avatar"><i data-lucide="bot"></i></div>
+        <div class="msg-bubble">
+          Hello! I am <strong>goldanalysis</strong> by 404_ERROR (but caffeine found), your human-centered gold & jewellery buying advisor. 🪙<br><br>
+          I can help you calculate true gold melt value, spot hidden wastage fees, explain hallmarking terms, or write negotiation scripts. How can I guide you today?
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-prompts-bar">
+      <button class="prompt-chip" onclick="sendQuickPrompt('Explain BIS 916 and HUID stamp in simple words')">What is BIS 916?</button>
+      <button class="prompt-chip" onclick="sendQuickPrompt('How do I negotiate making charges with a jeweler?')">Negotiation Tips</button>
+      <button class="prompt-chip" onclick="sendQuickPrompt('Should I buy 22K or 18K gold for wedding jewellery?')">22K vs 18K</button>
+    </div>
+
+    <div class="chat-input-area">
+      <input type="text" id="chat-input" placeholder="Type your gold or quote question here..." onkeypress="handleChatKeyPress(event)">
+      <button class="btn btn-gold btn-icon" onclick="sendMessage()"><i data-lucide="send"></i></button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       AUTHENTICATION MODAL (LOGIN / REGISTER)
+       ════════════════════════════════════════════════ -->
+  <div id="auth-modal" class="modal-overlay hidden">
+    <div class="modal-card glass-card">
+      <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+      
+      <div class="modal-tabs">
+        <button id="auth-tab-login" class="modal-tab active" onclick="switchAuthTab('login')">Log In</button>
+        <button id="auth-tab-register" class="modal-tab" onclick="switchAuthTab('register')">Register Account</button>
+      </div>
+
+      <div id="auth-error-alert" class="alert alert-error hidden"></div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="auth-form" onsubmit="handleAuthSubmit(event, 'login')">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="name@example.com" value="demo@sonawise.ai">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••" value="gold1234">
+        </div>
+        <button type="submit" class="btn btn-gold btn-full">Sign In to SonaWise</button>
+        <div class="auth-divider"><span>OR QUICK TEST</span></div>
+        <button type="button" class="btn btn-outline btn-full" onclick="quickDemoLogin()">
+          <i data-lucide="zap"></i> Instant Login as Demo User
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="auth-form hidden" onsubmit="handleAuthSubmit(event, 'register')">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" required placeholder="Alex Parker">
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" required placeholder="name@example.com">
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Create Password</label>
+          <input type="password" id="reg-password" required minlength="6" placeholder="At least 6 characters">
+        </div>
+        <button type="submit" class="btn btn-gold btn-full">Create Free Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Script Entry -->
+  <script src="supabase.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
